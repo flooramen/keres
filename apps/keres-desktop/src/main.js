@@ -1,18 +1,35 @@
 import { invoke } from "@tauri-apps/api/core";
-import { open, save } from "@tauri-apps/plugin-dialog";
+import { confirm, open, save } from "@tauri-apps/plugin-dialog";
 import "./style.css";
 
 const $ = (selector) => document.querySelector(selector);
 const status = $("#status");
+const statusMessage = $("#status-message");
+const operationFeedback = $("#operation-feedback");
 let entries = [];
 
 function setStatus(message, kind = "") {
-  status.textContent = message;
+  statusMessage.textContent = message;
   status.dataset.kind = kind;
+  operationFeedback.textContent = message;
+  operationFeedback.dataset.kind = kind;
+  operationFeedback.hidden = !message || message === "Ready";
 }
 
 function value(id) {
   return document.getElementById(id).value.trim();
+}
+
+function errorMessage(error) {
+  if (error instanceof Error) return error.message;
+  if (typeof error === "string") return error;
+  if (error && typeof error === "object") {
+    if (typeof error.message === "string") return error.message;
+    if (typeof error.error === "string") return error.error;
+    const details = JSON.stringify(error);
+    if (details && details !== "{}") return details;
+  }
+  return "An unexpected error occurred.";
 }
 
 function required(id, label) {
@@ -23,13 +40,15 @@ function required(id, label) {
 
 async function run(button, operation) {
   button.disabled = true;
+  button.setAttribute("aria-busy", "true");
   setStatus("Working…");
   try {
     const message = await operation();
     setStatus(message || "Cancelled", "success");
   } catch (error) {
-    setStatus(String(error), "error");
+    setStatus(errorMessage(error), "error");
   } finally {
+    button.removeAttribute("aria-busy");
     button.disabled = false;
   }
 }
@@ -116,7 +135,7 @@ $("#decrypt-button").addEventListener("click", (event) => {
       password: required("decrypt-password", "Password"),
     });
     $("#decrypt-password").value = "";
-    return `Restored ${result}`;
+    return `Restored file saved to ${result}`;
   });
 });
 
@@ -210,18 +229,21 @@ function renderEntries() {
     const remove = document.createElement("button");
     remove.className = "secondary-button";
     remove.textContent = "Remove";
-    remove.addEventListener("click", () => {
-      if (!window.confirm(`Remove "${entry.name}" from this vault?`)) return;
-      run(remove, async () => {
-        await invoke("remove_from_vault", {
-          path: required("vault-path", "Vault folder"),
-          password: required("vault-password", "Vault password"),
-          name: entry.name,
-        });
-        await loadEntries();
-        return `Removed ${entry.name}`;
+    remove.addEventListener("click", () => run(remove, async () => {
+      if (!await confirm(`Remove "${entry.name}" from this vault?`, {
+        title: "Remove vault entry",
+        kind: "warning",
+        okLabel: "Remove",
+        cancelLabel: "Cancel",
+      })) return "Removal cancelled";
+      await invoke("remove_from_vault", {
+        path: required("vault-path", "Vault folder"),
+        password: required("vault-password", "Vault password"),
+        name: entry.name,
       });
-    });
+      await loadEntries();
+      return `Removed ${entry.name}`;
+    }));
     actions.append(extract, remove);
     row.append(name, kind, size, actions);
     body.append(row);

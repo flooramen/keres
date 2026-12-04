@@ -42,7 +42,7 @@
               <p>Your files are processed locally. No account or cloud upload.</p>
             </div>
           </div>
-          <div class="app-version"><span class="version-dot"></span> Keres Desktop <span>v0.1.0</span></div>
+          <div class="app-version"><span class="version-dot"></span> Keres Desktop <span>v0.1.1</span></div>
         </div>
       </aside>
 
@@ -51,6 +51,7 @@
           <div class="breadcrumb"><span>WORKSPACE</span><span class="crumb-slash">/</span><strong id="current-page">FILES</strong></div>
           <div class="device-status"><span></span> Running on this device</div>
         </header>
+        <p id="operation-feedback" class="operation-feedback" hidden role="status" aria-live="polite"></p>
 
         <section id="files" class="view active">
           <div class="page-heading">
@@ -205,7 +206,7 @@
         </section>
 
         <footer class="statusbar">
-          <p id="status" role="status" aria-live="polite"><span class="status-dot"></span> Ready</p>
+          <p id="status" role="status" aria-live="polite"><span class="status-dot"></span><span id="status-message">Ready</span></p>
           <span>Powered by the Keres Rust library</span>
         </footer>
       </main>

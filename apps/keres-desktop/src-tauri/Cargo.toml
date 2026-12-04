@@ -1,6 +1,6 @@
 [package]
 name = "keres-desktop"
-version = "0.1.0"
+version = "0.1.1"
 description = "Desktop application for Keres file encryption and vaults"
 edition = "2021"
 rust-version = "1.85"

@@ -8,7 +8,7 @@ shell out to the CLI.
 
 Once a Windows desktop release has been published:
 
-1. Open the [Keres GitHub Releases](https://github.com/Keres-rs/keres/releases)
+1. Open the [Keres GitHub Releases](https://github.com/flooramen/keres/releases)
    page and choose the latest release whose name starts with `desktop-v`.
 2. Download either the `.exe` setup installer (recommended) or the `.msi`
    installer.
